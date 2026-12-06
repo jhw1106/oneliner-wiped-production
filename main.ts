@@ -32,6 +32,12 @@ function checkExcuse(line: string): { chars: number; bytes: number } {
   if (line.includes("\n") || line.includes("\r")) {
     abort("the excuse must fit on one line");
   }
+  // A control character would survive the one-line check yet break the
+  // gate's UTF-8 text reading, so refuse it here instead of letting the
+  // judge read a corrupted line.
+  if (/[\u0000-\u001f\u007f]/.test(line)) {
+    abort("the excuse contains a control character");
+  }
   const chars = Array.from(line).length;
   if (chars < 1 || chars > MAX_LINE_CHARS) {
     abort(`the excuse is ${chars} characters; the limit is 1-${MAX_LINE_CHARS}`);
